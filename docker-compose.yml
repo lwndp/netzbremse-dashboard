@@ -6,10 +6,10 @@ services:
     container_name: netzbremse-dashboard
     restart: unless-stopped
     environment:
-      - REFRESH_INTERVAL_SECONDS=3600
+      - REFRESH_INTERVAL_SECONDS=1800
       - LOG_LEVEL="INFO" # Options: DEBUG, INFO, WARNING, ERROR
     volumes:
-      - ./json-results:/data:ro # change <directory-or-volume> to a volume or path mapping
+      - ../data/netzbremse:/data:ro # change <directory-or-volume> to a volume or path mapping
     ports:
       - "8501:8501"
     deploy:
@@ -17,6 +17,19 @@ services:
         limits:
           memory: 256M
           cpus: "0.5"
+    networks:
+      - traefik-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.services.netzbremse.loadbalancer.server.port=8501"
+      - "traefik.http.routers.netzbremse.rule=Host(`netzbremse.home.wndp.de`)"
+      - "traefik.http.routers.netzbremse.entrypoints=https"
+      - "traefik.http.routers.netzbremse.tls=true"
+
+networks:
+  traefik-net:
+    external: true
+
 # volumes:
 #   <directory-or-volume>:
 #     driver: local
